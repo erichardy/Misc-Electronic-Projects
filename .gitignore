@@ -1,4 +1,5 @@
 TransistorTester-backups/*.zip
+.cache
 \#auto_saved_files\#
 TransistorTester/TransistorTester-backups/
 *_autosave*

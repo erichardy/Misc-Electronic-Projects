@@ -1,0 +1,85 @@
+#include <Arduino.h>
+
+// code mainly by Claude IA
+// adapted by Eric Hardy
+
+/*
+ * Arduino Uno (ATmega328P)
+ * Cycle: sleep 1 h -> fan ON 15 min -> sleep 1 h -> ...
+ * Wake-up by the watchdog timer (about every 8 s).
+ */
+#include <avr/interrupt.h>
+#include <avr/sleep.h>
+#include <avr/wdt.h>
+
+// ----- Settings -----
+const uint8_t FAN_PIN = 8; // to the MOSFET gate
+
+#define TESTING
+
+#ifdef TESTING
+const unsigned long SLEEP_DURATION_MS = 15UL * 1000UL; // 15 s
+const unsigned long FAN_DURATION_MS = 15UL * 1000UL;   // 15 sec.
+#else
+const unsigned long SLEEP_DURATION_MS = 60UL * 60UL * 1000UL; // 1 hour
+const unsigned long FAN_DURATION_MS = 15UL * 60UL * 1000UL;   // 15 minutes
+#endif
+
+// Actual duration of one watchdog cycle (nominal 8000 ms, poor accuracy).
+// Calibration: new value = 8000 x (measured duration / desired duration)
+const unsigned long WDT_PERIOD_MS = 8000UL;
+
+volatile bool watchdogWakeUp = false;
+
+ISR(WDT_vect) { watchdogWakeUp = true; }
+
+// Watchdog in interrupt-only mode (no reset), 8 s period
+void startWatchdog() {
+  cli();
+  wdt_reset();
+  MCUSR &= ~_BV(WDRF);
+  WDTCSR = _BV(WDCE) | _BV(WDE);              // enable configuration changes
+  WDTCSR = _BV(WDIE) | _BV(WDP3) | _BV(WDP0); // interrupt, 8 s
+  sei();
+}
+
+void sleepFor(unsigned long durationMs) {
+  // Number of watchdog cycles, rounded to nearest (450 for 1 h)
+  unsigned long cycleCount = (durationMs + WDT_PERIOD_MS / 2) / WDT_PERIOD_MS;
+
+  uint8_t savedADC = ADCSRA;
+  ADCSRA = 0; // turn off the ADC
+
+  set_sleep_mode(SLEEP_MODE_PWR_DOWN); // deepest sleep mode
+  startWatchdog();
+
+  for (unsigned long i = 0; i < cycleCount; i++) {
+    watchdogWakeUp = false;
+    while (!watchdogWakeUp) {
+      cli();
+      sleep_enable();
+      sleep_bod_disable(); // turn off brown-out detector
+      sei();
+      sleep_cpu(); // the CPU sleeps here
+      sleep_disable();
+    }
+  }
+
+  wdt_disable();
+  ADCSRA = savedADC;
+}
+
+void setup() {
+  delay(500);
+  digitalWrite(FAN_PIN, LOW);
+  pinMode(FAN_PIN, OUTPUT);
+  delay(500);
+}
+
+void loop() {
+  sleepFor(SLEEP_DURATION_MS);
+
+  digitalWrite(FAN_PIN, HIGH); // fan on
+  delay(FAN_DURATION_MS);
+  digitalWrite(FAN_PIN, LOW); // fan off
+}
