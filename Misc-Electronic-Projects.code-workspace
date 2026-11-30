@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"name": "AGVentil",
+			"path": "AGVentil"
+		}
+	],
+	"settings": {
+		"clangd.arguments": [
+			"--compile-commands-dir=/home/hardy/Electronique/Projets/Misc-Electronic-Projects/AGVentil/.cache/clangd",
+			"--query-driver=/home/hardy/.platformio/packages/toolchain-*/bin/*,/home/hardy/.platformio/packages/tool-*/bin/*"
+		]
+	}
+}
