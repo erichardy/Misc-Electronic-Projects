@@ -1,3 +1,4 @@
+*.FCBak
 TransistorTester-backups/*.zip
 .cache
 \#auto_saved_files\#

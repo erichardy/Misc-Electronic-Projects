@@ -13,13 +13,14 @@
 #include <avr/wdt.h>
 
 // ----- Settings -----
-const uint8_t FAN_PIN = 8; // to the MOSFET gate
+// const uint8_t FAN_PIN = 8; // to the MOSFET gate
+const uint8_t FAN_PIN_PWM = 9; // to the MOSFET gate for PWM
 
 #define TESTING
 
 #ifdef TESTING
-const unsigned long SLEEP_DURATION_MS = 15UL * 1000UL; // 15 s
-const unsigned long FAN_DURATION_MS = 15UL * 1000UL;   // 15 sec.
+const unsigned long SLEEP_DURATION_MS = 10UL * 1000UL; // 15 s
+const unsigned long FAN_DURATION_MS = 10UL * 1000UL;   // 15 sec.
 #else
 const unsigned long SLEEP_DURATION_MS = 60UL * 60UL * 1000UL; // 1 hour
 const unsigned long FAN_DURATION_MS = 15UL * 60UL * 1000UL;   // 15 minutes
@@ -70,16 +71,34 @@ void sleepFor(unsigned long durationMs) {
 }
 
 void setup() {
+  /*
   delay(500);
-  digitalWrite(FAN_PIN, LOW);
   pinMode(FAN_PIN, OUTPUT);
+  digitalWrite(FAN_PIN, LOW);
   delay(500);
+  */
+  pinMode(FAN_PIN_PWM, OUTPUT);
+  analogWrite(FAN_PIN_PWM, 0);
 }
 
 void loop() {
-  sleepFor(SLEEP_DURATION_MS);
+  int i;
+  for (i = 0; i < 256; i++) {
+    analogWrite(FAN_PIN_PWM, i);
+    delay(50);
+  }
+  for (i = 255; i > 0; i--) {
+    analogWrite(FAN_PIN_PWM, i);
+    delay(50);
+  }
+  /* sleepFor(SLEEP_DURATION_MS);
 
+  digitalWrite(FAN_PIN, HIGH); // fan on
+  delay(2000);
+  digitalWrite(FAN_PIN, LOW); // fan off
+  delay(5000);
   digitalWrite(FAN_PIN, HIGH); // fan on
   delay(FAN_DURATION_MS);
   digitalWrite(FAN_PIN, LOW); // fan off
+  */
 }
