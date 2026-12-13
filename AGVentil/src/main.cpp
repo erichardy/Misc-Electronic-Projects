@@ -1,6 +1,6 @@
 #include <Arduino.h>
 
-// code mainly by Claude IA
+// code mainly by Claude AI
 // adapted by Eric Hardy
 
 /*
@@ -70,6 +70,22 @@ void sleepFor(unsigned long durationMs) {
   ADCSRA = savedADC;
 }
 
+// durationMN : Minutes
+// MotorOn : at full speed.
+// Start-up time and shutdown time are not taken into account.
+void motorOn(unsigned long durationMS) {
+  int i;
+  for (i = 0; i < 256; i++) {
+    analogWrite(FAN_PIN_PWM, i);
+    delay(50);
+  }
+  delay(durationMS);
+  for (i = 255; i > 0; i--) {
+    analogWrite(FAN_PIN_PWM, i);
+    delay(50);
+  }
+}
+
 void setup() {
   /*
   delay(500);
@@ -79,26 +95,14 @@ void setup() {
   */
   pinMode(FAN_PIN_PWM, OUTPUT);
   analogWrite(FAN_PIN_PWM, 0);
+  // startup procedure
+  motorOn(15000); // test motor for 15 sec.
+  delay(15000);   // pause for 15 sec.
+  motorOn(15000); // test motor AGAIN for 15 sec.
+  delay(15000);   // pause for 15 sec. before start for real life !
 }
 
 void loop() {
-  int i;
-  for (i = 0; i < 256; i++) {
-    analogWrite(FAN_PIN_PWM, i);
-    delay(50);
-  }
-  for (i = 255; i > 0; i--) {
-    analogWrite(FAN_PIN_PWM, i);
-    delay(50);
-  }
-  /* sleepFor(SLEEP_DURATION_MS);
-
-  digitalWrite(FAN_PIN, HIGH); // fan on
-  delay(2000);
-  digitalWrite(FAN_PIN, LOW); // fan off
-  delay(5000);
-  digitalWrite(FAN_PIN, HIGH); // fan on
-  delay(FAN_DURATION_MS);
-  digitalWrite(FAN_PIN, LOW); // fan off
-  */
+  motorOn(FAN_DURATION_MS);
+  sleepFor(SLEEP_DURATION_MS);
 }
