@@ -1,11 +1,11 @@
 #include <Arduino.h>
 
-// code mainly by Claude AI
-// adapted by Eric Hardy
+// initial code by Claude AI
+// supplemented and customized by Eric Hardy
 
 /*
  * Arduino Uno (ATmega328P)
- * Cycle: sleep 1 h -> fan ON 15 min -> sleep 1 h -> ...
+ * Cycle: sleep 10mn -> fan ON 5 min -> sleep 10mn -> ...
  * Wake-up by the watchdog timer (about every 8 s).
  */
 #include <avr/interrupt.h>
@@ -16,14 +16,14 @@
 // const uint8_t FAN_PIN = 8; // to the MOSFET gate
 const uint8_t FAN_PIN_PWM = 9; // to the MOSFET gate for PWM
 
-#define TESTING
+// #define TESTING
 
 #ifdef TESTING
 const unsigned long SLEEP_DURATION_MS = 10UL * 1000UL; // 15 s
 const unsigned long FAN_DURATION_MS = 10UL * 1000UL;   // 15 sec.
 #else
-const unsigned long SLEEP_DURATION_MS = 60UL * 60UL * 1000UL; // 1 hour
-const unsigned long FAN_DURATION_MS = 15UL * 60UL * 1000UL;   // 15 minutes
+const unsigned long SLEEP_DURATION_MS = 10UL * 60UL * 1000UL; // 10 mn, actually, a little bit more
+const unsigned long FAN_DURATION_MS = 5UL * 60UL * 1000UL;   // 5 minutes
 #endif
 
 // Actual duration of one watchdog cycle (nominal 8000 ms, poor accuracy).
@@ -75,7 +75,7 @@ void sleepFor(unsigned long durationMs) {
 // Start-up time and shutdown time are not taken into account.
 void motorOn(unsigned long durationMS) {
   int i;
-  for (i = 0; i < 256; i++) {
+  for (i = 80; i < 256; i++) {
     analogWrite(FAN_PIN_PWM, i);
     delay(50);
   }
@@ -95,10 +95,12 @@ void setup() {
   */
   pinMode(FAN_PIN_PWM, OUTPUT);
   analogWrite(FAN_PIN_PWM, 0);
+  delay(500);
+
   // startup procedure
-  motorOn(15000); // test motor for 15 sec.
-  delay(15000);   // pause for 15 sec.
-  motorOn(15000); // test motor AGAIN for 15 sec.
+  motorOn(5000); // test motor for 15 sec.
+  delay(5000);   // pause for 15 sec.
+  motorOn(5000); // test motor AGAIN for 15 sec.
   delay(15000);   // pause for 15 sec. before start for real life !
 }
 
