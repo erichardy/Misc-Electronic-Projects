@@ -2,10 +2,6 @@
 	"folders": [
 		{
 			"path": "."
-		},
-		{
-			"name": "AGVentil",
-			"path": "AGVentil"
 		}
 	],
 	"settings": {
